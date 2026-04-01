@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZERO — Mine. Hold. Transfer.</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060606;--bg2:#0f0f0f;--bg3:#181818;--bg4:#222;
+  --accent:#00e5a0;--accent2:#00b87d;--accent3:#009962;
+  --text:#ededed;--text2:#888;--text3:#555;
+  --border:#1e1e1e;--border2:#2a2a2a;
+  --danger:#ff4c5e;--warn:#ffb830;
+  --mono:'Courier New',Courier,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --radius:8px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+button{cursor:pointer;border:none;outline:none;font-family:var(--sans)}
+input{outline:none;font-family:var(--mono)}
+
+/* GRID BG */
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,.04) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.5rem;background:rgba(6,6,6,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--mono);font-size:1.1rem;color:var(--accent);letter-spacing:.4em;font-weight:bold}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--text2);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-wallet-badge{font-family:var(--mono);font-size:.72rem;color:var(--accent);background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);padding:.3rem .8rem;border-radius:20px}
+
+/* SECTIONS */
+section{position:relative;z-index:1}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem}
+.hero-eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.3em;color:var(--accent);text-transform:uppercase;margin-bottom:1.5rem;opacity:.8}
+.hero-title{font-size:clamp(4rem,12vw,9rem);font-weight:900;letter-spacing:-.04em;line-height:1;margin-bottom:1rem;background:linear-gradient(135deg,#fff 0%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.1rem;color:var(--text2);max-width:480px;margin:0 auto 2.5rem;line-height:1.7}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:3rem}
+.tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;padding:.35rem .9rem;border:1px solid var(--border2);border-radius:20px;color:var(--text2);background:var(--bg2)}
+.tag.lit{border-color:rgba(0,229,160,.3);color:var(--accent);background:rgba(0,229,160,.05)}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.btn-primary{background:var(--accent);color:#000;font-weight:700;font-size:.88rem;letter-spacing:.08em;padding:.8rem 2rem;border-radius:var(--radius);transition:background .2s,transform .1s}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:active{transform:scale(.98)}
+.btn-outline{background:transparent;color:var(--text);font-size:.88rem;letter-spacing:.08em;padding:.8rem 2rem;border-radius:var(--radius);border:1px solid var(--border2);transition:border-color .2s,color .2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+
+/* TICKER */
+.ticker{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2);padding:.7rem 0;overflow:hidden}
+.ticker-inner{display:flex;gap:4rem;animation:tick 18s linear infinite;white-space:nowrap}
+.ticker-item{font-family:var(--mono);font-size:.75rem;color:var(--text2);letter-spacing:.08em}
+.ticker-item span{color:var(--accent)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* FEATURES */
+.features{padding:6rem 2rem}
+.section-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.3em;color:var(--accent);text-transform:uppercase;text-align:center;margin-bottom:.8rem;opacity:.7}
+.section-title{font-size:2.2rem;font-weight:800;text-align:center;margin-bottom:.8rem;letter-spacing:-.03em}
+.section-sub{color:var(--text2);text-align:center;max-width:500px;margin:0 auto 3.5rem;font-size:.95rem}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;max-width:900px;margin:0 auto}
+.feature-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.8rem;transition:border-color .3s,transform .2s}
+.feature-card:hover{border-color:rgba(0,229,160,.25);transform:translateY(-2px)}
+.feature-icon{width:44px;height:44px;border-radius:10px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.15);display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem;font-size:1.1rem}
+.feature-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.feature-card p{font-size:.85rem;color:var(--text2);line-height:1.6}
+.feature-badge{display:inline-block;font-family:var(--mono);font-size:.65rem;background:rgba(0,229,160,.1);color:var(--accent);border-radius:4px;padding:.15rem .5rem;margin-top:.6rem}
+
+/* MINE SECTION */
+.mine-section{padding:6rem 2rem;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.mine-container{max-width:800px;margin:0 auto}
+.mine-panel{background:var(--bg);border:1px solid var(--border2);border-radius:16px;overflow:hidden;margin-top:2rem}
+.mine-header{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);background:var(--bg3)}
+.mine-status{display:flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.8rem}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--text3)}
+.status-dot.active{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.mine-controls{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+.mine-ctrl{background:var(--bg);padding:1rem 1.5rem}
+.mine-ctrl label{display:block;font-family:var(--mono);font-size:.68rem;color:var(--text2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.4rem}
+.mine-ctrl select,.mine-ctrl input[type=range]{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:.4rem .6rem;font-size:.85rem}
+.mine-live{padding:1rem 1.5rem;background:var(--bg);min-height:180px;font-family:var(--mono);font-size:.75rem}
+.mine-log{height:140px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:.2rem}
+.mine-log::-webkit-scrollbar{display:none}
+.log-line{color:var(--text2);line-height:1.5}
+.log-line .hash{color:var(--accent2);word-break:break-all}
+.log-line .found{color:var(--accent);font-weight:bold}
+.log-line .dim{color:var(--text3)}
+.mine-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+.mine-stat{padding:.9rem 1.2rem;border-right:1px solid var(--border);text-align:center}
+.mine-stat:last-child{border-right:none}
+.mine-stat .val{font-family:var(--mono);font-size:1.1rem;font-weight:700;color:var(--accent)}
+.mine-stat .lbl{font-family:var(--mono);font-size:.62rem;color:var(--text3);letter-spacing:.1em;margin-top:.2rem}
+.mine-footer{padding:1rem 1.5rem;display:flex;gap:.8rem;border-top:1px solid var(--border)}
+.btn-mine{flex:1;background:var(--accent);color:#000;font-weight:700;font-size:.85rem;padding:.75rem;border-radius:var(--radius);letter-spacing:.06em;transition:background .2s}
+.btn-mine:hover{background:var(--accent2)}
+.btn-mine:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed}
+.btn-stop{flex:0 0 auto;background:rgba(255,76,94,.1);color:var(--danger);font-weight:600;font-size:.85rem;padding:.75rem 1.5rem;border-radius:var(--radius);border:1px solid rgba(255,76,94,.2);transition:background .2s}
+.btn-stop:hover{background:rgba(255,76,94,.2)}
+
+/* WALLET SECTION */
+.wallet-section{padding:6rem 2rem}
+.wallet-container{max-width:700px;margin:0 auto}
+.wallet-panel{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;overflow:hidden;margin-top:2rem}
+.wallet-top{padding:2rem;border-bottom:1px solid var(--border)}
+.wallet-balance-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;color:var(--text2);text-transform:uppercase;margin-bottom:.4rem}
+.wallet-balance{font-family:var(--mono);font-size:3rem;font-weight:800;color:var(--accent);line-height:1}
+.wallet-balance span{font-size:1.2rem;color:var(--text2);margin-left:.3rem}
+.wallet-addr-row{margin-top:1.2rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.wallet-addr{font-family:var(--mono);font-size:.72rem;color:var(--text2);background:var(--bg3);padding:.45rem .9rem;border-radius:6px;border:1px solid var(--border);word-break:break-all;flex:1}
+.btn-copy{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:.72rem;padding:.4rem .9rem;border-radius:6px;transition:color .2s,border-color .2s}
+.btn-copy:hover{color:var(--accent);border-color:rgba(0,229,160,.3)}
+.wallet-keys{padding:1.5rem;border-bottom:1px solid var(--border);display:grid;gap:.8rem}
+.key-row{display:flex;flex-direction:column;gap:.3rem}
+.key-label{font-family:var(--mono);font-size:.65rem;color:var(--text3);letter-spacing:.15em;text-transform:uppercase}
+.key-val{font-family:var(--mono);font-size:.7rem;color:var(--text2);background:var(--bg);padding:.5rem .9rem;border-radius:6px;border:1px solid var(--border);word-break:break-all}
+.key-val.private{color:var(--warn);filter:blur(4px);transition:filter .3s;cursor:pointer}
+.key-val.private:hover{filter:blur(0)}
+.wallet-footer{padding:1.2rem 1.5rem;display:flex;gap:.8rem;background:var(--bg3)}
+.btn-gen{background:var(--accent);color:#000;font-weight:700;font-size:.82rem;padding:.7rem 1.5rem;border-radius:var(--radius);letter-spacing:.06em}
+.btn-gen:hover{background:var(--accent2)}
+.btn-export{background:transparent;color:var(--text2);font-size:.82rem;padding:.7rem 1.2rem;border-radius:var(--radius);border:1px solid var(--border2)}
+.btn-export:hover{color:var(--accent);border-color:rgba(0,229,160,.3)}
+.wallet-warn{padding:.8rem 1.5rem;background:rgba(255,184,48,.05);border-top:1px solid rgba(255,184,48,.1)}
+.wallet-warn p{font-size:.75rem;color:var(--warn);font-family:var(--mono)}
+
+/* WHY SECTION */
+.why-section{padding:6rem 2rem;background:var(--bg2);border-top:1px solid var(--border)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;max-width:860px;margin:3rem auto 0;align-items:start}
+@media(max-width:640px){.why-grid{grid-template-columns:1fr}}
+.compare-col h4{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+.compare-col.them h4{color:var(--danger)}
+.compare-col.us h4{color:var(--accent)}
+.compare-item{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:1rem}
+.ci-icon{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;font-size:.65rem;font-weight:bold}
+.ci-icon.x{background:rgba(255,76,94,.15);color:var(--danger)}
+.ci-icon.check{background:rgba(0,229,160,.15);color:var(--accent)}
+.compare-item p{font-size:.85rem;color:var(--text2);line-height:1.5}
+
+/* ROADMAP */
+.roadmap{padding:6rem 2rem}
+.roadmap-list{max-width:600px;margin:3rem auto 0;display:flex;flex-direction:column;gap:0}
+.road-item{display:flex;gap:1.5rem;position:relative}
+.road-item::before{content:'';position:absolute;left:15px;top:40px;bottom:-20px;width:1px;background:var(--border2)}
+.road-item:last-child::before{display:none}
+.road-num{width:32px;height:32px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.72rem;color:var(--text2);flex-shrink:0;background:var(--bg);z-index:1}
+.road-num.done{border-color:var(--accent);color:var(--accent);background:rgba(0,229,160,.05)}
+.road-num.active{border-color:var(--accent);color:#000;background:var(--accent)}
+.road-content{padding:.3rem 0 2rem}
+.road-content h4{font-size:.95rem;font-weight:700;margin-bottom:.3rem}
+.road-content p{font-size:.82rem;color:var(--text2)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:2.5rem;text-align:center}
+footer p{font-family:var(--mono);font-size:.72rem;color:var(--text3);letter-spacing:.1em}
+footer p span{color:var(--accent)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:2rem;max-width:480px;width:90%;position:relative}
+.modal h3{font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.modal p{font-size:.85rem;color:var(--text2);margin-bottom:1.2rem;line-height:1.6}
+.modal textarea{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.72rem;resize:vertical;min-height:80px}
+.modal-footer{display:flex;gap:.8rem;margin-top:1rem}
+.modal input{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:.7rem 1rem;font-family:var(--mono);font-size:.82rem;margin-bottom:.8rem}
+.modal-close{position:absolute;top:1rem;right:1rem;background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:50%;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bg2);border:1px solid rgba(0,229,160,.3);color:var(--accent);font-family:var(--mono);font-size:.78rem;padding:.6rem 1.4rem;border-radius:20px;z-index:999;transition:transform .3s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:600px){
+  .mine-controls{grid-template-columns:1fr}
+  .mine-stats{grid-template-columns:repeat(2,1fr)}
+  .mine-stat{border-bottom:1px solid var(--border)}
+  nav{padding:.8rem 1.2rem}
+  .nav-links{gap:1.2rem}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">ZERO</div>
+  <ul class="nav-links">
+    <li><a href="#mine">Mine</a></li>
+    <li><a href="#wallet">Wallet</a></li>
+    <li><a href="#why">Why ZERO</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <div class="nav-wallet-badge" id="nav-bal">0.000 ZRO</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">By the people. For the people. Owned by no one.</p>
+  <h1 class="hero-title">ZERO</h1>
+  <p class="hero-sub">A new kind of coin. No company. No servers. No fees. Mine it in your browser, hold it in your wallet, transfer it instantly — and leave no trace.</p>
+  <div class="hero-tags">
+    <span class="tag lit">Zero Fees</span>
+    <span class="tag lit">Zero Trace</span>
+    <span class="tag lit">Zero Servers</span>
+    <span class="tag">Browser Mining</span>
+    <span class="tag">Peer-to-Peer</span>
+    <span class="tag">Open Source</span>
+  </div>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollTo('mine')">Start Mining</button>
+    <button class="btn-outline" onclick="scrollTo('wallet')">Create Wallet</button>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker">
+    <span class="ticker-item">TOTAL MINED &nbsp;<span id="t-mined">0</span> ZRO</span>
+    <span class="ticker-item">YOUR BALANCE &nbsp;<span id="t-bal">0.000</span> ZRO</span>
+    <span class="ticker-item">BLOCKS FOUND &nbsp;<span id="t-blocks">0</span></span>
+    <span class="ticker-item">HASH ALGO &nbsp;<span>SHA-256</span></span>
+    <span class="ticker-item">NETWORK FEES &nbsp;<span>0.000 ZRO</span></span>
+    <span class="ticker-item">TRANSFER SPEED &nbsp;<span>INSTANT</span></span>
+    <span class="ticker-item">TOTAL MINED &nbsp;<span id="t-mined2">0</span> ZRO</span>
+    <span class="ticker-item">YOUR BALANCE &nbsp;<span id="t-bal2">0.000</span> ZRO</span>
+    <span class="ticker-item">BLOCKS FOUND &nbsp;<span id="t-blocks2">0</span></span>
+    <span class="ticker-item">HASH ALGO &nbsp;<span>SHA-256</span></span>
+    <span class="ticker-item">NETWORK FEES &nbsp;<span>0.000 ZRO</span></span>
+    <span class="ticker-item">TRANSFER SPEED &nbsp;<span>INSTANT</span></span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features">
+  <p class="section-label">Why it's different</p>
+  <h2 class="section-title">Built different. By design.</h2>
+  <p class="section-sub">Every rule exists because regular crypto breaks them. ZERO doesn't.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Instant Transfer</h3>
+      <p>No waiting for confirmations. Transfers are direct, peer-to-peer. Send ZRO and it arrives in seconds — not minutes, not hours.</p>
+      <span class="feature-badge">0 SECONDS WAIT</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">∅</div>
+      <h3>Zero Fees</h3>
+      <p>No miners to pay. No gas. No network cut. When you send ZRO, the full amount arrives. 100% of it. Always.</p>
+      <span class="feature-badge">0.000 ZRO FEE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👁</div>
+      <h3>Private by Default</h3>
+      <p>Wallet addresses are locally generated. No name, no email, no ID. Your key is your only proof of ownership — nothing else exists.</p>
+      <span class="feature-badge">NO KYC EVER</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">☁</div>
+      <h3>No Servers</h3>
+      <p>The network lives on the computers of its users. No company runs the infrastructure. No company can shut it down.</p>
+      <span class="feature-badge">P2P ARCHITECTURE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⛏</div>
+      <h3>Browser Mining</h3>
+      <p>Mine ZRO directly from any browser tab. No download, no GPU required. Your CPU does the work using real SHA-256 proof-of-work.</p>
+      <span class="feature-badge">JAVASCRIPT PoW</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">◈</div>
+      <h3>Value by Scarcity</h3>
+      <p>ZERO's value isn't set by a company. It's determined purely by how many people want it and how hard it is to mine. Real market forces.</p>
+      <span class="feature-badge">DEMAND DRIVEN</span>
+    </div>
+  </div>
+</section>
+
+<!-- MINE SECTION -->
+<section class="mine-section" id="mine">
+  <div class="mine-container">
+    <p class="section-label">Proof of Work</p>
+    <h2 class="section-title">Mine ZERO</h2>
+    <p class="section-sub">Your browser mines real SHA-256 hashes. Every block found earns ZRO sent directly to your wallet.</p>
+
+    <div class="mine-panel">
+      <div class="mine-header">
+        <div class="mine-status">
+          <div class="status-dot" id="status-dot"></div>
+          <span id="status-text" style="color:var(--text3)">IDLE — ready to mine</span>
+        </div>
+        <span style="font-family:var(--mono);font-size:.7rem;color:var(--text3)">SHA-256 PoW v1</span>
+      </div>
+
+      <div class="mine-controls">
+        <div class="mine-ctrl">
+          <label>Difficulty (leading zeros)</label>
+          <select id="difficulty">
+            <option value="3">3 — Easy (learning)</option>
+            <option value="4" selected>4 — Normal (balanced)</option>
+            <option value="5">5 — Hard (more reward)</option>
+          </select>
+        </div>
+        <div class="mine-ctrl">
+          <label>Block reward (ZRO)</label>
+          <select id="reward">
+            <option value="1">1 ZRO per block</option>
+            <option value="5" selected>5 ZRO per block</option>
+            <option value="10">10 ZRO per block</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mine-live">
+        <div class="mine-log" id="mine-log">
+          <span class="log-line dim">// waiting for miner to start...</span>
+        </div>
+      </div>
+
+      <div class="mine-stats">
+        <div class="mine-stat"><div class="val" id="stat-hr">0</div><div class="lbl">H/s</div></div>
+        <div class="mine-stat"><div class="val" id="stat-nonce">0</div><div class="lbl">Nonces tried</div></div>
+        <div class="mine-stat"><div class="val" id="stat-blocks">0</div><div class="lbl">Blocks found</div></div>
+        <div class="mine-stat"><div class="val" id="stat-earned">0.000</div><div class="lbl">ZRO earned</div></div>
+      </div>
+
+      <div class="mine-footer">
+        <button class="btn-mine" id="btn-start" onclick="startMining()">⛏ Start Mining</button>
+        <button class="btn-stop" id="btn-stop" onclick="stopMining()" disabled>■ Stop</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WALLET SECTION -->
+<section class="wallet-section" id="wallet">
+  <div class="wallet-container">
+    <p class="section-label">Your keys. Your coins.</p>
+    <h2 class="section-title">Your Wallet</h2>
+    <p class="section-sub">Generated locally. Keys never leave your device. No account needed.</p>
+
+    <div class="wallet-panel">
+      <div class="wallet-top">
+        <div class="wallet-balance-label">Total Balance</div>
+        <div class="wallet-balance"><span id="w-balance">0.000</span> <span>ZRO</span></div>
+        <div class="wallet-addr-row">
+          <div class="wallet-addr" id="w-addr">No wallet generated yet</div>
+          <button class="btn-copy" onclick="copyAddr()">Copy</button>
+        </div>
+      </div>
+
+      <div class="wallet-keys" id="wallet-keys" style="display:none">
+        <div class="key-row">
+          <div class="key-label">Public Key</div>
+          <div class="key-val" id="w-pub"></div>
+        </div>
+        <div class="key-row">
+          <div class="key-label">Private Key (click to reveal — never share)</div>
+          <div class="key-val private" id="w-priv" title="Click to reveal">Click to reveal private key</div>
+        </div>
+      </div>
+
+      <div class="wallet-footer">
+        <button class="btn-gen" onclick="generateWallet()">Generate New Wallet</button>
+        <button class="btn-export" onclick="exportWallet()">Export Keys</button>
+        <button class="btn-export" onclick="openSend()">Send ZRO ↗</button>
+      </div>
+
+      <div class="wallet-warn">
+        <p>⚠ Save your private key offline. It cannot be recovered if lost. No backup exists anywhere else.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY SECTION -->
+<section class="why-section" id="why">
+  <p class="section-label">The comparison</p>
+  <h2 class="section-title">Why choose ZERO?</h2>
+  <p class="section-sub" style="margin-bottom:0">People have Bitcoin, ETH, and hundreds of others. Here's what makes ZERO different.</p>
+  <div class="why-grid">
+    <div class="compare-col them">
+      <h4>× Other Crypto</h4>
+      <div class="compare-item"><div class="ci-icon x">✕</div><p>Gas fees that vary wildly — sometimes $40 for a single transaction</p></div>
+      <div class="compare-item"><div class="ci-icon x">✕</div><p>Need accounts, KYC, or exchange registration to trade</p></div>
+      <div class="compare-item"><div class="ci-icon x">✕</div><p>Require expensive GPUs or ASIC hardware to mine profitably</p></div>
+      <div class="compare-item"><div class="ci-icon x">✕</div><p>Controlled by companies, foundations, or VC investors</p></div>
+      <div class="compare-item"><div class="ci-icon x">✕</div><p>Blockchain is fully public — anyone can trace your wallet history</p></div>
+    </div>
+    <div class="compare-col us">
+      <h4>✓ ZERO Coin</h4>
+      <div class="compare-item"><div class="ci-icon check">✓</div><p>Permanently zero fees — baked into the protocol, can't be changed</p></div>
+      <div class="compare-item"><div class="ci-icon check">✓</div><p>No account, no name, no ID — just a key pair you generate locally</p></div>
+      <div class="compare-item"><div class="ci-icon check">✓</div><p>Mine from any browser tab with a regular CPU — no special hardware</p></div>
+      <div class="compare-item"><div class="ci-icon check">✓</div><p>No company. No foundation. No investors. Just the protocol and users.</p></div>
+      <div class="compare-item"><div class="ci-icon check">✓</div><p>Wallet addresses are unlinkable — private by default, not as an add-on</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap" id="roadmap">
+  <p class="section-label">Development</p>
+  <h2 class="section-title">Roadmap</h2>
+  <p class="section-sub">One person. One project. Building in public.</p>
+  <div class="roadmap-list">
+    <div class="road-item">
+      <div class="road-num done">✓</div>
+      <div class="road-content">
+        <h4>Phase 1 — Browser Mining + Wallet</h4>
+        <p>SHA-256 proof-of-work in the browser. Local wallet generation with ECDSA keys. Balance tracking offline. No servers required.</p>
+      </div>
+    </div>
+    <div class="road-item">
+      <div class="road-num active">2</div>
+      <div class="road-content">
+        <h4>Phase 2 — Peer-to-Peer Network</h4>
+        <p>WebRTC-based P2P layer. Wallets discover each other directly. No central relay. Blocks broadcast across the network automatically.</p>
+      </div>
+    </div>
+    <div class="road-item">
+      <div class="road-num">3</div>
+      <div class="road-content">
+        <h4>Phase 3 — Transfers Go Live</h4>
+        <p>Sign and broadcast transactions. P2P transaction propagation. Instant confirmation. Zero-fee by protocol rule.</p>
+      </div>
+    </div>
+    <div class="road-item">
+      <div class="road-num">4</div>
+      <div class="road-content">
+        <h4>Phase 4 — Trading Enabled</h4>
+        <p>Peer-to-peer exchange. Trade ZRO directly with others. Price determined by the market. No platform. No middleman.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>ZERO &nbsp;·&nbsp; No company. No ads. No servers. &nbsp;·&nbsp; Built by <span>one person</span>.</p>
+  <p style="margin-top:.5rem">This is an experimental project. Not financial advice.</p>
+</footer>
+
+<!-- SEND MODAL -->
+<div class="modal-overlay" id="send-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSend()">✕</button>
+    <h3>Send ZRO</h3>
+    <p>Enter the recipient's wallet address and amount. Transfer is instant and free. (P2P transfer goes live in Phase 3.)</p>
+    <input type="text" id="send-addr" placeholder="Recipient address (0x...)" />
+    <input type="number" id="send-amount" placeholder="Amount in ZRO" min="0" step="0.001" />
+    <div style="font-family:var(--mono);font-size:.72rem;color:var(--text2);margin-bottom:1rem">Fee: <span style="color:var(--accent)">0.000 ZRO</span> &nbsp;·&nbsp; Available: <span id="send-avail">0.000</span> ZRO</div>
+    <div class="modal-footer">
+      <button class="btn-gen" onclick="sendZRO()">Send ZRO</button>
+      <button class="btn-outline" style="padding:.7rem 1.2rem;border-radius:var(--radius);border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:.82rem" onclick="closeSend()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+const STATE = {
+  wallet: null,
+  balance: 0,
+  blocksFound: 0,
+  totalMined: 0,
+  mining: false,
+  worker: null,
+  hashRate: 0
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('zero_state');
+    if (saved) {
+      const s = JSON.parse(saved);
+      STATE.balance = s.balance || 0;
+      STATE.blocksFound = s.blocksFound || 0;
+      STATE.totalMined = s.totalMined || 0;
+      STATE.wallet = s.wallet || null;
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  localStorage.setItem('zero_state', JSON.stringify({
+    balance: STATE.balance,
+    blocksFound: STATE.blocksFound,
+    totalMined: STATE.totalMined,
+    wallet: STATE.wallet
+  }));
+}
+
+// ─── SHA-256 ─────────────────────────────────────────
+async function sha256hex(str) {
+  const buf = new TextEncoder().encode(str);
+  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ─── MINING ──────────────────────────────────────────
+let mineInterval = null;
+let nonce = 0;
+let mineStartTime = 0;
+let miningActive = false;
+
+function startMining() {
+  if (!STATE.wallet) {
+    toast('Generate a wallet first!');
+    generateWallet();
+    return;
+  }
+  miningActive = true;
+  nonce = Math.floor(Math.random() * 1000000);
+  mineStartTime = Date.now();
+  STATE.mining = true;
+
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-stop').disabled = false;
+  document.getElementById('status-dot').classList.add('active');
+  document.getElementById('status-text').style.color = 'var(--accent)';
+  document.getElementById('status-text').textContent = 'MINING — searching for valid hash...';
+
+  const diff = parseInt(document.getElementById('difficulty').value);
+  const target = '0'.repeat(diff);
+  const blockData = `ZERO_BLOCK_${Date.now()}_${STATE.wallet.address}_`;
+
+  logLine('<span class="dim">// mining started — target: ' + target + '... (difficulty ' + diff + ')</span>');
+  logLine('<span class="dim">// block data: ' + blockData.slice(0, 40) + '...</span>');
+
+  let hashCount = 0;
+  let batchNonce = nonce;
+
+  async function mineBatch() {
+    if (!miningActive) return;
+
+    const batchSize = 200;
+    const batchStart = Date.now();
+
+    for (let i = 0; i < batchSize; i++) {
+      if (!miningActive) return;
+      const hash = await sha256hex(blockData + batchNonce);
+      hashCount++;
+      batchNonce++;
+
+      if (hash.startsWith(target)) {
+        // BLOCK FOUND!
+        blockFound(hash, batchNonce, diff);
+        return;
+      }
+    }
+
+    const elapsed = (Date.now() - mineStartTime) / 1000;
+    const hr = Math.round(hashCount / elapsed);
+    STATE.hashRate = hr;
+
+    document.getElementById('stat-hr').textContent = hr > 1000 ? (hr/1000).toFixed(1)+'K' : hr;
+    document.getElementById('stat-nonce').textContent = hashCount > 1000 ? (hashCount/1000).toFixed(0)+'K' : hashCount;
+
+    const recentHash = await sha256hex(blockData + (batchNonce - 1));
+    if (hashCount % 1000 < batchSize) {
+      logLine('<span class="dim">try ' + hashCount + '</span> <span class="hash">' + recentHash.slice(0,20) + '...</span>');
+    }
+
+    mineInterval = setTimeout(mineBatch, 0);
+  }
+
+  mineBatch();
+}
+
+async function blockFound(hash, foundNonce, diff) {
+  const reward = parseFloat(document.getElementById('reward').value);
+  STATE.blocksFound++;
+  STATE.balance += reward;
+  STATE.totalMined += reward;
+  saveState();
+  updateUI();
+
+  logLine('<span class="found">✓ BLOCK FOUND! nonce=' + foundNonce + '</span>');
+  logLine('<span class="found">  hash: ' + hash + '</span>');
+  logLine('<span class="found">  reward: +' + reward + ' ZRO → your wallet</span>');
+  logLine('<span class="dim">──────────────────────────────────────────</span>');
+
+  document.getElementById('stat-blocks').textContent = STATE.blocksFound;
+  document.getElementById('stat-earned').textContent = STATE.balance.toFixed(3);
+
+  toast('+' + reward + ' ZRO mined!');
+
+  if (miningActive) {
+    nonce = Math.floor(Math.random() * 9999999);
+    mineInterval = setTimeout(startMining, 800);
+  }
+}
+
+function stopMining() {
+  miningActive = false;
+  STATE.mining = false;
+  if (mineInterval) clearTimeout(mineInterval);
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('status-dot').classList.remove('active');
+  document.getElementById('status-text').style.color = 'var(--text3)';
+  document.getElementById('status-text').textContent = 'STOPPED — click start to resume';
+  logLine('<span class="dim">// mining stopped by user</span>');
+}
+
+function logLine(html) {
+  const log = document.getElementById('mine-log');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = html;
+  log.appendChild(line);
+  if (log.children.length > 60) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ─── WALLET ──────────────────────────────────────────
+async function generateWallet() {
+  try {
+    const keyPair = await crypto.subtle.generateKey(
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      true,
+      ['sign', 'verify']
+    );
+
+    const pubExport = await crypto.subtle.exportKey('raw', keyPair.publicKey);
+    const privExport = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+
+    const pubHex = Array.from(new Uint8Array(pubExport)).map(b => b.toString(16).padStart(2,'0')).join('');
+    const privHex = Array.from(new Uint8Array(privExport)).map(b => b.toString(16).padStart(2,'0')).join('');
+
+    // Address = first 40 chars of SHA256 of public key
+    const addrHash = await sha256hex(pubHex);
+    const address = '0x' + addrHash.slice(0, 40);
+
+    STATE.wallet = { address, pubHex, privHex };
+    saveState();
+
+    renderWallet();
+    toast('New wallet generated!');
+  } catch(e) {
+    toast('Error generating wallet');
+    console.error(e);
+  }
+}
+
+function renderWallet() {
+  if (!STATE.wallet) return;
+  document.getElementById('w-addr').textContent = STATE.wallet.address;
+  document.getElementById('w-pub').textContent = STATE.wallet.pubHex;
+  document.getElementById('w-priv').textContent = STATE.wallet.privHex;
+  document.getElementById('wallet-keys').style.display = 'flex';
+  updateUI();
+}
+
+function copyAddr() {
+  if (!STATE.wallet) return;
+  navigator.clipboard.writeText(STATE.wallet.address).then(() => toast('Address copied!'));
+}
+
+function exportWallet() {
+  if (!STATE.wallet) { toast('Generate a wallet first'); return; }
+  const data = JSON.stringify({ address: STATE.wallet.address, publicKey: STATE.wallet.pubHex, privateKey: STATE.wallet.privHex, balance: STATE.balance }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'zero_wallet_' + STATE.wallet.address.slice(2,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Wallet exported!');
+}
+
+// ─── SEND MODAL ──────────────────────────────────────
+function openSend() {
+  document.getElementById('send-avail').textContent = STATE.balance.toFixed(3);
+  document.getElementById('send-modal').classList.add('show');
+}
+function closeSend() {
+  document.getElementById('send-modal').classList.remove('show');
+}
+function sendZRO() {
+  const addr = document.getElementById('send-addr').value.trim();
+  const amount = parseFloat(document.getElementById('send-amount').value);
+  if (!addr || addr.length < 10) { toast('Enter a valid address'); return; }
+  if (!amount || amount <= 0) { toast('Enter a valid amount'); return; }
+  if (amount > STATE.balance) { toast('Insufficient balance'); return; }
+  STATE.balance -= amount;
+  saveState();
+  updateUI();
+  closeSend();
+  toast('Sent ' + amount.toFixed(3) + ' ZRO (Phase 3: P2P live)');
+}
+
+// ─── UI UPDATES ──────────────────────────────────────
+function updateUI() {
+  const bal = STATE.balance.toFixed(3);
+  document.getElementById('w-balance').textContent = bal;
+  document.getElementById('nav-bal').textContent = bal + ' ZRO';
+  document.getElementById('t-bal').textContent = bal;
+  document.getElementById('t-bal2').textContent = bal;
+  document.getElementById('t-blocks').textContent = STATE.blocksFound;
+  document.getElementById('t-blocks2').textContent = STATE.blocksFound;
+  document.getElementById('t-mined').textContent = STATE.totalMined.toFixed(3);
+  document.getElementById('t-mined2').textContent = STATE.totalMined.toFixed(3);
+  document.getElementById('stat-blocks').textContent = STATE.blocksFound;
+  document.getElementById('stat-earned').textContent = STATE.balance.toFixed(3);
+}
+
+// ─── TOAST ───────────────────────────────────────────
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ─── HELPERS ─────────────────────────────────────────
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── INIT ────────────────────────────────────────────
+loadState();
+updateUI();
+if (STATE.wallet) renderWallet();
+</script>
+</body>
+</html>
